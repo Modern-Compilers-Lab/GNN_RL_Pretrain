@@ -93,6 +93,7 @@ def main():
     ap.add_argument("--runs", type=int, default=30)
     a = ap.parse_args()
 
+    a.results_dir = a.results_dir.resolve()
     root = Path(os.environ["POLYBENCH_C"]).resolve()
     cc = os.environ.get("CC") or f"{os.environ['RUNTIME_ENV']}/bin/x86_64-conda-linux-gnu-cc"
     compiler = subprocess.run([cc, "--version"], capture_output=True, text=True, check=True).stdout.splitlines()[0]

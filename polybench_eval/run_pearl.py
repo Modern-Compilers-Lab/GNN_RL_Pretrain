@@ -357,6 +357,7 @@ def main():
     parser.add_argument("--one", help=argparse.SUPPRESS)
     args = parser.parse_args()
     args.model = args.model.resolve()
+    args.results_dir = args.results_dir.resolve()  # the child processes change directory
     args.pearl_dir = args.pearl_dir.resolve()
     if args.pearl_config is None:
         args.pearl_config = args.pearl_dir / "config" / "config.yaml"

@@ -207,6 +207,9 @@ def main():
     parser.add_argument("--dump", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
+    args.results_dir = args.results_dir.resolve()  # the child processes change directory
+    if args.baseline_dir:
+        args.baseline_dir = args.baseline_dir.resolve()
     if args.child:
         measure_one(Path(args.child), args.runs, args.out_json, args.dump)
         return
