@@ -21,7 +21,7 @@ Steps 2 and 3 run one program at a time on an exclusive node, in the same job.
 |---|---|
 | `CONDA_ENV` | `conda create -p <dir> --file conda/tiramisu.txt` (gcc/g++ 13.3.0, the compilers Tiramisu is built with) |
 | `RUNTIME_ENV` | `conda create -p <dir> --file conda/runtime.txt` (gcc 13.3.0 for the reference, libgomp 16.2.0 for every timed binary) |
-| `TIRAMISU_INSTALL` | install prefix of Tiramisu [`ef179f825bdb`](https://github.com/Tiramisu-Compiler/tiramisu/commit/ef179f825bdb84c14ee2b6c2129f872586210a75) (Halide 14.0.1), built with `CONDA_ENV`'s compilers |
+| `TIRAMISU_INSTALL` | install prefix of Tiramisu [`ef179f825bdb`](https://github.com/Tiramisu-Compiler/tiramisu/commit/ef179f825bdb84c14ee2b6c2129f872586210a75) with Halide 14.0.1 (`release/14.x`, `3f7e8908b887`) and LLVM 13.0.1, built with `CONDA_ENV`'s compilers: `CONDA_ENV=... tools/build_tiramisu.sh <prefix> <build dir>` (about 20 minutes on 28 cores) |
 | `TIRALIB` | checkout of [TiraLib](https://github.com/Tiramisu-Compiler/TiraLib) at `60b4a62eeeeced0e951980cf1658a402db36c5e5` |
 | `POLYBENCH_C` | [PolyBench/C 4.2.1-beta](https://sourceforge.net/projects/polybench/files/polybench-c-4.2.1-beta.tar.gz) extracted (sha256 of the tarball: `426519ee8443a5f2175de6a3e9328cda8917a5e33053d0e8f59855ab56d689a4`) |
 | `PYTHON` | Python 3.10 with `../requirements.txt` (default `python`) |

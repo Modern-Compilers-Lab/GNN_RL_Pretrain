@@ -26,7 +26,7 @@ its results:
    then `export CONDA_ENV=<dir>`.
 3. Tiramisu, built from source with these compilers (see Tiramisu's `README.md`, "Building Tiramisu from Sources"):
    - training: commit [`ef8659c6dbd7`](https://github.com/Tiramisu-Compiler/tiramisu/commit/ef8659c6dbd7b31e7d93e06df2a83d2b4bf31478);
-   - evaluation (`results/`): commit [`ef179f825bdb`](https://github.com/Tiramisu-Compiler/tiramisu/commit/ef179f825bdb84c14ee2b6c2129f872586210a75), Halide 14.0.1.
+   - evaluation (`results/`): commit [`ef179f825bdb`](https://github.com/Tiramisu-Compiler/tiramisu/commit/ef179f825bdb84c14ee2b6c2129f872586210a75), Halide 14.0.1, LLVM 13.0.1: `polybench_eval/tools/build_tiramisu.sh` builds all of it.
 
 ## Reproduce the PolyBench results
 
