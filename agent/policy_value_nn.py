@@ -118,7 +118,10 @@ class GAT(nn.Module):
 
         probs = Categorical(logits=logits)
         if action is None:
-            action = probs.sample()
+            if getattr(self, "deterministic", False):
+                action = probs.probs.argmax(dim=-1)
+            else:
+                action = probs.sample()
         value = self.v(weights)
 
         return action, probs.log_prob(action), probs.entropy(), value

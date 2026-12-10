@@ -11,6 +11,14 @@ from env_api.core.services.compiling_service import CompilingService
 
 from pretrain.embedding import get_embedding_size
 
+import argparse as arg
+
+parser = arg.ArgumentParser()
+parser.add_argument("--model", type=str, required=True)
+parser.add_argument("--config", type=str, default="./config/config.yaml")
+parser.add_argument("--sample", action="store_true", help="sample actions instead of taking the argmax")
+args = parser.parse_args()
+
 NUM_ROLLOUT_WORKERS = 1
 
 def write_cpp_file(schedule_object):
@@ -35,7 +43,7 @@ if "__main__" == __name__:
     # ray.init("auto")
     ray.init()
     # Init global config to run the Tiramisu env
-    Config.init()
+    Config.init(args.config)
 
     dataset_worker = DatasetActor.remote(Config.config.dataset)
     # device = "cpu"
@@ -50,17 +58,18 @@ if "__main__" == __name__:
         device
     )
     
-    model_name = 'model_full_computational_vector_u500_b500_ent0.5_426'
-    ppo_agent.load_state_dict(
-        torch.load(
-            f"{Config.config.dataset.models_save_path}/{model_name}.pt",
-            map_location=torch.device(device),
-        )
-    )
+    model_name = os.path.splitext(os.path.basename(args.model))[0]
+    state = torch.load(args.model, map_location=torch.device(device))
+    if "model" in state:
+        state = state["model"]
+    state.pop("execution_time_head.weight", None)
+    state.pop("execution_time_head.bias", None)
+    ppo_agent.load_state_dict(state)
+    ppo_agent.deterministic = not args.sample
 
     rollout_workers = [
         RolloutWorker.options(
-            num_cpus=12, num_gpus=1, scheduling_strategy="SPREAD"
+            num_cpus=20, num_gpus=0, scheduling_strategy="SPREAD"
         ).remote(dataset_worker, Config.config, worker_id=i)
         for i in range(NUM_ROLLOUT_WORKERS)
     ]
