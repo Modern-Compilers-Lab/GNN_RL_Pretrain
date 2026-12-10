@@ -1,4 +1,4 @@
-import subprocess
+import os, signal, subprocess
 import re, copy, logging
 from typing import List
 from env_api.core.models.tiramisu_program import TiramisuProgram
@@ -8,6 +8,22 @@ from env_api.scheduler.models.schedule import Schedule
 from config.config import Config
 from pathlib import Path
 
+
+
+def run_killing_group(cmd, timeout=None):
+    """subprocess.run(cmd, shell=True, check=True, capture_output=True, text=True), except that on timeout
+    the whole process group is killed: the shell and the program it started."""
+    with subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                          start_new_session=True) as proc:
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.communicate()
+            raise
+    if proc.returncode:
+        raise subprocess.CalledProcessError(proc.returncode, cmd, stdout, stderr)
+    return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
 
 class CompilingService:
     @classmethod
@@ -436,12 +452,8 @@ class CompilingService:
         ]
         try:
             # print("#"*10, "RUNNING PROGRAM", "#"*10)
-            compiler = subprocess.run(
+            compiler = run_killing_group(
                 [" ; ".join(run_script)],
-                capture_output=True,
-                text=True,
-                shell=True,
-                check=True,
                 timeout=timeout
             )
             numbers = compiler.stdout.split("\n")[-2].split(" ")[:-1]
