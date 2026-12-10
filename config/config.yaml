@@ -1,31 +1,36 @@
+# Paths use environment variables (expanded when the file is read):
+#   TIRAMISU_ROOT  Tiramisu source tree with its build/ and 3rdParty/ build directories
+#   CONDA_ENV      conda environment that provides the C++ compiler Tiramisu was built with
+#   PEARL_DATA     directory holding the dataset files (cpps and schedules pickles)
+#   PEARL_WORKDIR  directory for temporary binaries, measurement caches, checkpoints and logs
 tiramisu:
-    tiramisu_path: "/scratch/ia2280/new-tiramisu/tiramisu" # path to the tiramisu folder
-    workspace: "/scratch/ia2280/GNN_RL_full_dataset/GNN_RL_Pretrain/experiment_dir/workspace_dataset/" # a folder to save binary files of tiramisu
-    experiment_dir: "/scratch/ia2280/GNN_RL_full_dataset/GNN_RL_Pretrain/experiment_dir/" # a folder to save the experiment results
-    logs_dir: "/scratch/ia2280/GNN_RL_full_dataset/GNN_RL_Pretrain/logs/" # a folder to save the logs
+    tiramisu_path: "${TIRAMISU_ROOT}"
+    workspace: "${PEARL_WORKDIR}/workspace/" # temporary binaries of the programs being scheduled
+    experiment_dir: "${PEARL_WORKDIR}/"
+    logs_dir: "${PEARL_WORKDIR}/logs/"
 
 env_vars:
-    CXX: "/home/ia2280/.conda/envs/new-tiramisu/bin/g++" # path to the g++
-    TIRAMISU_ROOT: "/scratch/ia2280/new-tiramisu/tiramisu" # path to the tiramisu folder
-    CONDA_ENV: "/home/ia2280/.conda/envs/new-tiramisu" # path to the conda environment
-    LD_LIBRARY_PATH: "LD_LIBRARY_PATH=/home/ia2280/.conda/envs/new-tiramisu/lib:${TIRAMISU_ROOT}/3rdParty/Halide/install/lib64:${TIRAMISU_ROOT}/3rdParty/llvm/build/lib:${TIRAMISU_ROOT}/3rdParty/isl/build/lib:$LD_LIBRARY_PATH" # paths where compiled libraries are stored
-    # LD_LIBRARY_PATH: "${CONDA_ENV}/lib:${TIRAMISU_ROOT}/3rdParty/Halide/build/src:${TIRAMISU_ROOT}/3rdParty/llvm/build/lib:${TIRAMISU_ROOT}/3rdParty/isl/build/lib:"
+    CXX: "${CONDA_ENV}/bin/x86_64-conda-linux-gnu-g++"
+    TIRAMISU_ROOT: "${TIRAMISU_ROOT}"
+    CONDA_ENV: "${CONDA_ENV}"
+    LD_LIBRARY_PATH: "${CONDA_ENV}/lib:${TIRAMISU_ROOT}/build:${TIRAMISU_ROOT}/3rdParty/Halide/build/src:${TIRAMISU_ROOT}/3rdParty/isl/build/lib"
+
+# Key under which execution times are stored in the dataset (one entry per machine)
+machine: local
 
 dataset:
     dataset_format: PICKLE
-    cpps_path: /scratch/ia2280/GNN_RL_full_dataset/GNN_RL_Pretrain/dataset/cpps_12.5k.pkl # path to the cpps file
-    dataset_path: /scratch/ia2280/GNN_RL_full_dataset/GNN_RL_Pretrain/dataset/schedules_full_v0.pkl # path to the dataset/schedules file
-    pretrained_model_path: /scratch/ia2280/GNN_RL_full_dataset/GNN_RL_Pretrain/pretrained_model_12.5k_dropout_L2_Regularization.pt # path to the pretrained model
-    save_path: /scratch/ia2280/GNN_RL_full_dataset/GNN_RL_Pretrain/experiment_dir/save/  # a folder to save the updated dataset
-    models_save_path: /scratch/ia2280/GNN_RL_full_dataset/GNN_RL_Pretrain/experiment_dir/models/ # a folder to save the models
-    results_save_path: /scratch/ia2280/GNN_RL_full_dataset/GNN_RL_Pretrain/experiment_dir/results/ # a folder to save the results
-    evaluation_save_path: /scratch/ia2280/GNN_RL_full_dataset//GNN_RL_Pretrain/experiment_dir/evaluation/ 
+    cpps_path: ${PEARL_DATA}/cpps.pkl # programs (C++ generators)
+    dataset_path: ${PEARL_DATA}/schedules.pkl # programs' annotations and measured execution times
+    pretrained_model_path: ./weights/pretrained_encoder.pt
+    save_path: ${PEARL_WORKDIR}/save/ # the dataset with the new measurements is saved here
+    models_save_path: ${PEARL_WORKDIR}/models/
+    results_save_path: ${PEARL_WORKDIR}/results/
+    evaluation_save_path: ${PEARL_WORKDIR}/evaluation/
     shuffle: True
     seed: 133
-    saving_frequency: 1000
+    saving_frequency: 200
     is_benchmark: False
-    # benchmark_cpp_files: /scratch/ia2280/GNN_RL_full_dataset//GNN_RL_Pretrain/dataset/old_benchmark_cpps.pkl
-    # benchmark_dataset_path: /scratch/ia2280/GNN_RL_full_dataset//GNN_RL_Pretrain/dataset/old_benchmark.pkl
 experiment:
     legality_speedup: 1.0
     beam_search_order: True
@@ -40,12 +45,12 @@ pretrain:
     embed_access_matrices: True
     embedding_type: concat_final_hidden_cell_state # final_hidden_state, final_cell_state, concat_final_hidden_cell_state, mean_pooling_output, max_pooling_output, flattened_output
 
-# hyperparameters for the RL agent training
+# Hyperparameters of the RL agent (Pearl paper, Table 2)
 hyperparameters:
-    num_updates: 20000
+    num_updates: 1000
     batch_size: 512
     mini_batch_size: 64
-    num_epochs: 4
+    num_epochs: 5
     clip_epsilon: 0.3
     gamma: 0.99
     lambdaa: 0.95
@@ -57,7 +62,3 @@ hyperparameters:
     start_lr: 0.0001
     final_lr: 0.0001
     weight_decay: 0.0001
-
-# test:
-    # skip_execute_schedules : False
-

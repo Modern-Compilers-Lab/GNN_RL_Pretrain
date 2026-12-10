@@ -1,3 +1,4 @@
+import os
 import yaml
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Literal
@@ -127,8 +128,9 @@ class AutoSchedulerConfig:
             self.hyperparameters = Hyperparameters(**self.hyperparameters)
 
 def read_yaml_file(path):
+    # ${VAR} references (e.g. ${TIRAMISU_ROOT}, ${PEARL_WORKDIR}) are taken from the environment
     with open(path) as yaml_file:
-        return yaml_file.read()
+        return os.path.expandvars(yaml_file.read())
 
 def parse_yaml_file(yaml_string: str) -> Dict[Any, Any]:
     return yaml.safe_load(yaml_string)

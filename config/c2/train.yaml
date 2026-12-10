@@ -1,0 +1,61 @@
+# Configuration used to train weights/pearl_c2.pt on the c2 partition of the NYU Abu Dhabi Dalma cluster
+# (see results/README.md for the machine). Paths use environment variables, as in config/config.yaml.
+tiramisu:
+    tiramisu_path: "${TIRAMISU_ROOT}"
+    workspace: "${PEARL_WORKDIR}/workspace/" # temporary binaries of the programs being scheduled
+    experiment_dir: "${PEARL_WORKDIR}/"
+    logs_dir: "${PEARL_WORKDIR}/logs/"
+
+env_vars:
+    CXX: "${CONDA_ENV}/bin/x86_64-conda-linux-gnu-g++"
+    TIRAMISU_ROOT: "${TIRAMISU_ROOT}"
+    CONDA_ENV: "${CONDA_ENV}"
+    LD_LIBRARY_PATH: "${CONDA_ENV}/lib:${TIRAMISU_ROOT}/build:${TIRAMISU_ROOT}/3rdParty/Halide/build/src:${TIRAMISU_ROOT}/3rdParty/isl/build/lib"
+
+# Key under which execution times are stored in the dataset (one entry per machine)
+machine: c2_dalma
+
+dataset:
+    dataset_format: PICKLE
+    cpps_path: ${PEARL_DATA}/cpps.pkl # programs (C++ generators)
+    dataset_path: ${PEARL_DATA}/schedules.pkl # programs' annotations and measured execution times
+    pretrained_model_path: ./weights/pretrained_encoder.pt
+    save_path: ${PEARL_WORKDIR}/save/ # the dataset with the new measurements is saved here
+    models_save_path: ${PEARL_WORKDIR}/models/
+    results_save_path: ${PEARL_WORKDIR}/results/
+    evaluation_save_path: ${PEARL_WORKDIR}/evaluation/
+    shuffle: True
+    seed: 133
+    saving_frequency: 200
+    is_benchmark: False
+experiment:
+    legality_speedup: 1.0
+    beam_search_order: True
+    max_time_in_minutes: 1
+    max_slowdown: 80
+    DYNAMIC_RUNS: 0
+    MAX_RUNS: 5
+    NB_EXEC: 3
+
+# Parameters for the GNN pretraining
+pretrain:
+    embed_access_matrices: True
+    embedding_type: concat_final_hidden_cell_state # final_hidden_state, final_cell_state, concat_final_hidden_cell_state, mean_pooling_output, max_pooling_output, flattened_output
+
+# Hyperparameters of the RL agent (Pearl paper, Table 2)
+hyperparameters:
+    num_updates: 1000
+    batch_size: 512
+    mini_batch_size: 64
+    num_epochs: 5
+    clip_epsilon: 0.3
+    gamma: 0.99
+    lambdaa: 0.95
+    value_coeff: 2
+    entropy_coeff_start: 0.1
+    entropy_coeff_finish: 0
+    max_grad_norm: 10
+    lr: 0.0001
+    start_lr: 0.0001
+    final_lr: 0.0001
+    weight_decay: 0.0001
