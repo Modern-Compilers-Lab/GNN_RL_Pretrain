@@ -10,3 +10,11 @@ dataset
 # *.json
 *.sh
 *.pkl
+# files of this repository matched by the patterns above
+!requirements.txt
+!polybench_eval/conda/*.txt
+!polybench_eval/**/*.sh
+!scripts/**/*.sh
+
+# evaluation outputs (results/ at the repository root holds the published results)
+polybench_eval/results/
