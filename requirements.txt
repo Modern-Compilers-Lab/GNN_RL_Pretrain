@@ -1,0 +1,12 @@
+# Python 3.10 packages used for the results in results/ (training and evaluation).
+# PyTorch CPU wheels: pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.5.1
+torch-geometric==2.8.1
+ray==2.40.0
+numpy==2.2.6
+pandas==2.3.3
+PyYAML==6.0.3
+mlflow==3.18.0
+tqdm==4.70.1
+scikit-learn==1.7.2
+matplotlib==3.10.9
